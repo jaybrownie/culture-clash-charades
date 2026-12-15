@@ -1,0 +1,24 @@
+{
+  "name": "Act It Out! — Culture Clash",
+  "short_name": "Act It Out!",
+  "description": "Free culture-clash charades for everyone. Play offline, choose your teams and keep the fun going.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101e25",
+  "theme_color": "#101e25",
+  "orientation": "any",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
