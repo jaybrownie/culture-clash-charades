@@ -1,8 +1,8 @@
-/* Culture Clash service worker — release 0.2.1.
+/* Culture Clash service worker — release 0.2.2.
  * A new release is pre-cached before activation. Running games are not interrupted:
  * the page requests SKIP_WAITING when it is safe to reload.
  */
-const CACHE = "culture-clash-v0.2.1";
+const CACHE = "culture-clash-v0.2.2";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./expansion.js", "./cards.js", "./icon.svg", "./manifest.webmanifest"
