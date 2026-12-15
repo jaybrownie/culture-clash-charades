@@ -29,3 +29,9 @@
 .history-entry p{margin:5px 0;color:#c6dce2;font-size:.83rem}
 .history-teams{display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:800}
 #customTitle,#historyTitle{overflow-wrap:anywhere}
+
+/* v0.2.1: automatic update indicator and deferred update feedback */
+.auto-update-note{margin:7px 0 0;color:#c8f5df;font-size:.73rem;letter-spacing:.01em;text-align:center}
+.update-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;padding:12px 15px;border:1px solid #5ad3a1;border-radius:14px;background:#1c433b;color:#ecfff6;font-weight:750;font-size:.86rem}
+.update-banner .btn{min-height:40px;flex-shrink:0;font-size:.8rem;padding:8px 12px}
+@media(max-width:460px){.update-banner{flex-direction:column;text-align:center;align-items:stretch}}
