@@ -214,7 +214,7 @@ $("nextRound").onclick=nextRound;$("finishGame").onclick=finish;$("sessionEnd").
 $("again").onclick=newGame;$("editTeams").onclick=()=>{setupForm();toast("Starting a new session will reset the current scores.")};
 function openHelp(){
  const visible=SCREENS.find(name=>!$("screen-"+name).hidden);
- helpReturn=visible&&visible!=="help"?visible:"home";
+ if(visible&&visible!=="help")helpReturn=visible;
  if(helpReturn==="play")pause();
  for(const name of SCREENS)$("screen-"+name).hidden=name!=="help";
  $("helpTitle").focus?.();
