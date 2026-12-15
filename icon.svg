@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title>Act It Out! Culture Clash icon</title>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#174d45"/><stop offset="1" stop-color="#13243d"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="41" y="41" width="430" height="430" rx="83" fill="none" stroke="#f7d569" stroke-width="13"/>
+<path d="M135 177q62-75 121 0 59-75 121 0v108q-17 101-121 107-104-6-121-107z" fill="#f9d56f"/>
+<path d="M162 224q32-26 65 0m57 0q32-26 65 0" stroke="#19313a" stroke-width="14" stroke-linecap="round" fill="none"/>
+<path d="M203 284q53 57 106 0" stroke="#19313a" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M83 106l8-27 8 27 27 8-27 8-8 27-8-27-27-8zM414 339l7-23 7 23 23 7-23 7-7 23-7-23-23-7z" fill="#6de1ab"/>
+<text x="256" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" fill="#fff6dc" letter-spacing="3">ACT IT OUT!</text>
+</svg>
