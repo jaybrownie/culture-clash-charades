@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./styles.css">
   <title>Act It Out! — Culture Clash</title>
+  <script defer src="./expansion.js"></script>
   <script defer src="./cards.js"></script>
   <script defer src="./app.js"></script>
 </head>
@@ -30,9 +31,29 @@
      <div class="home-actions">
        <button id="homeInstall" class="btn install-btn" type="button">⬇ Install the app</button>
        <button id="homeRules" class="btn outline" type="button">📖 How to play &amp; rules</button>
+       <button id="homeCustom" class="btn outline" type="button">✏️ Custom card packs</button>
+       <button id="homeHistory" class="btn outline" type="button">🏆 Game history</button>
      </div>
      <p class="tiny centered">Install free on supported phones and computers. No account needed.</p>
      <p class="tiny centered">Free forever. Your game data stays on this device.</p>
+   </section>
+   <section id="screen-custom" class="panel" hidden aria-labelledby="customTitle">
+     <p class="overline">MAKE IT YOUR OWN</p><h2 id="customTitle">Custom card packs</h2>
+     <p class="lead">Add your own acting prompts, grouped into a category. They stay on this device for offline play.</p>
+     <label>Category / pack name<input id="customCategory" type="text" maxlength="35" placeholder="e.g. Family Moments"></label>
+     <label>Card prompt<input id="customWord" type="text" maxlength="100" placeholder="e.g. Grandma dancing at a wedding"></label>
+     <label>Difficulty<select id="customDifficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+     <button id="addCard" class="btn primary">+ Add this card</button>
+     <p id="customCount" class="tip">0 custom cards</p>
+     <div id="customList" class="custom-list"></div>
+     <button id="customBack" class="btn quiet">← Back home</button>
+   </section>
+   <section id="screen-history" class="panel" hidden aria-labelledby="historyTitle">
+     <p class="overline">YOUR GAME NIGHTS</p><h2 id="historyTitle">Game history</h2>
+     <p class="lead">Completed sessions saved privately on this device.</p>
+     <div id="historyList" class="history-list"></div>
+     <button id="clearHistory" class="btn outline">Clear game history</button>
+     <button id="historyBack" class="btn quiet">← Back home</button>
    </section>
    <section id="screen-help" class="panel" hidden aria-labelledby="helpTitle">
      <p class="overline">YOUR GAME GUIDE</p><h2 id="helpTitle">How to play</h2>
@@ -81,9 +102,12 @@
      <div id="scoreboard" class="scoreboard"></div>
      <div class="turn-notice"><span class="turn-dot"></span><span id="turnLabel">You're up!</span></div>
      <label>Category<select id="category"></select></label>
+     <label>Difficulty<select id="difficulty"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+     <p id="difficultyCount" class="tiny">Choose a difficulty to filter available cards.</p>
      <label>Game mode<select id="mode"><option value="classic">Classic Charades</option><option value="heads-up">Heads Up</option><option value="reverse">Reverse Charades</option></select></label>
      <div id="modeHint" class="tip" aria-live="polite"></div>
      <button id="beginRound" class="btn primary big">Start round <span>▶</span></button>
+     <div class="tip">Need to correct a score? Use the + and − buttons on each team's scoreboard above.</div>
      <div class="action-grid"><button id="editTeams" class="btn outline">Edit teams</button><button id="finishGame" class="btn outline">End session</button></div>
    </section>
    <section id="screen-play" class="panel playing" hidden aria-labelledby="playHeading">
@@ -95,6 +119,7 @@
      <div class="action-grid play-actions"><button id="pass" class="btn amber">↪ Pass</button><button id="correct" class="btn success">✓ Correct +1</button></div>
      <div class="action-grid"><button id="pause" class="btn outline">Ⅱ Pause</button><button id="undo" class="btn outline" disabled>↶ Undo</button></div>
      <button id="endRound" class="btn quiet">End this round</button>
+     <div id="countdownCover" class="pause-cover" hidden aria-live="assertive"><p class="overline">GET READY TO ACT</p><h2 id="countdownValue" class="countdown-value">3</h2><p>Here we go!</p></div>
      <div id="pauseCover" class="pause-cover" hidden><h2>Paused</h2><p>Take your time. The timer is stopped.</p><button id="resume" class="btn primary">Resume round ▶</button></div>
    </section>
    <section id="screen-results" class="panel" hidden aria-labelledby="resultsTitle">
@@ -113,7 +138,7 @@
      <button data-nav="home" class="btn outline">Back home</button>
    </section>
   </main>
-  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.1.1 • FREE</span></footer>
+  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.2.0 • FREE</span></footer>
  </div>
  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
 </body>
