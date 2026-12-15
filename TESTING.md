@@ -1,5 +1,20 @@
 # Alpha QA — version 0.2.0
 
+## v0.2.1 automatic update QA
+
+- [ ] Deploy v0.2.1, install on Chrome Android and Safari iOS, and confirm offline-first gameplay.
+- [ ] Bump service worker cache to a test version and confirm new version is downloaded when game opens online.
+- [ ] Confirm the game updates without requiring the user to visit a store.
+- [ ] Confirm an active timed round is never forcibly reloaded during an update.
+- [ ] Confirm the update activates between rounds and the saved session remains accessible.
+- [ ] Confirm custom packs, game history, scores and settings persist after a version change.
+- [ ] Confirm the app starts offline using the last fully cached version and retries next time it opens online.
+- [ ] Confirm returning to the foreground and reconnecting to Wi-Fi rechecks availability.
+- [ ] Confirm old v0.2.0 installations can receive v0.2.1 after reopening or refreshing once.
+- [ ] Confirm no repeated reload loop occurs after the service worker takes control.
+
+These tests require an actual deployment and physical-device/browser QA. Source checks alone cannot verify OS update timing.
+
 ## v0.2.0 verification
 
 Static/source-level checks performed: JavaScript syntax compilation, 1,112 December family-friendly cards (1,100 core + 12 seasonal), 1,132 with optional humour, uniqueness of card IDs, and no missing static DOM IDs referenced in the game script.
