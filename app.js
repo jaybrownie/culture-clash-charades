@@ -226,6 +226,9 @@ window.addEventListener("offline",()=>{$("offlineBadge").textContent="Offline mo
 $("offlineBadge").textContent=navigator.onLine?"Online • offline capable":"Offline mode";
 if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker registration failed",e)));
 restore();$("deckStatus").textContent=CultureCards.makeDeck(false).length+" cards • weekly rotation";
-if(state.stage!=="home"&&state.stage!=="finish"&&state.stage!=="teams")$("resumeGame").hidden=false;
+const savedStage=state.stage;
+if(savedStage!=="home"&&savedStage!=="finish"&&savedStage!=="teams")$("resumeGame").hidden=false;
 show("home");
+// Showing the landing screen must not discard an unfinished saved session.
+if(!["home","teams","finish"].includes(savedStage)){state.stage=savedStage;persist()}
 })();
