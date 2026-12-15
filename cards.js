@@ -19,9 +19,10 @@
  function makeDeck(allowAdult,now=new Date()){
   const month=now.getMonth()+1;
   const out=[];
-  for(const [category,entries] of Object.entries(CORE))for(const word of entries.split("|"))out.push({id:"core:"+category+":"+word,category,word});
-  for(const item of SEASONS.filter(s=>s.months.includes(month)))for(const word of SEASONAL[item.name].split("|"))out.push({id:"season:"+item.name+":"+word,category:item.name+" Special",word});
-  if(allowAdult)for(const word of ADULT.split("|"))out.push({id:"adult:"+word,category:"18+ Humour",word});
+  for(const [category,entries] of Object.entries(CORE))for(const word of entries.split("|"))out.push({id:"core:"+category+":"+word,category,word,difficulty:"Easy"});
+  if(Array.isArray(root.CultureExpansion))out.push(...root.CultureExpansion);
+  for(const item of SEASONS.filter(s=>s.months.includes(month)))for(const word of SEASONAL[item.name].split("|"))out.push({id:"season:"+item.name+":"+word,category:item.name+" Special",word,difficulty:"Medium"});
+  if(allowAdult)for(const word of ADULT.split("|"))out.push({id:"adult:"+word,category:"18+ Humour",word,difficulty:"Medium"});
   return out;
  }
  function weekKey(now=new Date()){
