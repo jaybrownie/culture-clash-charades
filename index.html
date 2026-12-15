@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101e25">
+  <meta name="description" content="Act It Out! — Culture Clash: a free, offline-friendly charades party game with team battles, themed cards and unlimited rounds.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Act It Out! — Culture Clash</title>
+  <script defer src="./cards.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+ <div class="app">
+  <header class="masthead">
+   <div class="eyebrow">🇯🇲 JAMAICA <span class="spark">✦</span> USA 🇺🇸 & BEYOND</div>
+   <h1>ACT <span>IT</span> OUT<span class="bang">!</span></h1>
+   <p class="subhead">CULTURE CLASH <span class="bullet">●</span> PARTY GAME</p>
+   <div class="topbar"><span id="deckStatus" class="badge">Loading cards…</span><span id="offlineBadge" class="badge subtle">Offline ready</span></div>
+  </header>
+  <main id="appMain">
+   <section id="screen-home" class="panel" aria-labelledby="homeTitle">
+     <p class="overline">WELCOME TO THE GAME NIGHT</p><h2 id="homeTitle">Ready to bring the vibes?</h2>
+     <p class="lead">Act, guess, score and keep playing. No score limit, no sign-in, no ads.</p>
+     <div class="feature-grid"><div>🎭<strong>3 game modes</strong><small>Classic • Heads Up • Reverse</small></div><div>🗂️<strong>Weekly shuffle</strong><small>New card order each Monday</small></div><div>📱<strong>Offline play</strong><small>Install on your phone</small></div><div>👥<strong>2–6 teams</strong><small>Name them your way</small></div></div>
+     <button id="newGame" class="btn primary big">Set up a game <span>→</span></button>
+     <button id="resumeGame" class="btn outline" hidden>Resume saved game</button>
+     <p class="tiny centered">Free forever. Your game data stays on this device.</p>
+   </section>
+   <section id="screen-teams" class="panel" hidden aria-labelledby="teamsTitle">
+     <p class="overline">01 / GAME SETUP</p><h2 id="teamsTitle">Build your teams</h2>
+     <p class="lead">Edit team names, choose who goes first, then hit the floor.</p>
+     <div id="teamEditor" class="team-editor"></div>
+     <button id="addTeam" class="btn outline">+ Add a team</button>
+     <div class="form-grid">
+      <label>Starting team<select id="firstTeam"><option value="random">🎲 Random draw</option></select></label>
+      <label>Round duration<select id="duration"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option></select></label>
+     </div>
+     <label class="switch-row"><span><strong>Optional 18+ humour</strong><small>Light adult jokes and dating mishaps. Off by default.</small></span><input type="checkbox" id="adultToggle" aria-label="Enable optional adult humour"></label>
+     <label class="switch-row"><span><strong>Sound effects</strong><small>Chimes for points and countdown</small></span><input type="checkbox" id="soundToggle" checked aria-label="Enable sound"></label>
+     <button id="launch" class="btn primary big">Start game <span>→</span></button>
+     <button data-nav="home" class="btn quiet">← Back</button>
+   </section>
+   <section id="screen-round" class="panel" hidden aria-labelledby="roundTitle">
+     <p id="roundIndex" class="overline">ROUND 1</p><h2 id="roundTitle">Choose your category</h2>
+     <div id="scoreboard" class="scoreboard"></div>
+     <div class="turn-notice"><span class="turn-dot"></span><span id="turnLabel">You're up!</span></div>
+     <label>Category<select id="category"></select></label>
+     <label>Game mode<select id="mode"><option value="classic">Classic Charades</option><option value="heads-up">Heads Up</option><option value="reverse">Reverse Charades</option></select></label>
+     <div id="modeHint" class="tip" aria-live="polite"></div>
+     <button id="beginRound" class="btn primary big">Start round <span>▶</span></button>
+     <div class="action-grid"><button id="editTeams" class="btn outline">Edit teams</button><button id="finishGame" class="btn outline">End session</button></div>
+   </section>
+   <section id="screen-play" class="panel playing" hidden aria-labelledby="playHeading">
+     <p id="playHeading" class="overline">ROUND IN PROGRESS</p>
+     <div class="game-top"><strong id="actingTeam"></strong><span id="roundPts" class="pill">+0 this round</span></div>
+     <div id="timer" class="timer" role="timer" aria-live="off">1:00</div>
+     <div class="meter"><div id="meterBar" class="meter-bar"></div></div>
+     <div class="word-card" aria-live="polite"><span id="cardCategory" class="card-category">CATEGORY</span><strong id="cardWord">READY?</strong><span id="cardHint" class="card-hint">No talking — act it out!</span></div>
+     <div class="action-grid play-actions"><button id="pass" class="btn amber">↪ Pass</button><button id="correct" class="btn success">✓ Correct +1</button></div>
+     <div class="action-grid"><button id="pause" class="btn outline">Ⅱ Pause</button><button id="undo" class="btn outline" disabled>↶ Undo</button></div>
+     <button id="endRound" class="btn quiet">End this round</button>
+     <div id="pauseCover" class="pause-cover" hidden><h2>Paused</h2><p>Take your time. The timer is stopped.</p><button id="resume" class="btn primary">Resume round ▶</button></div>
+   </section>
+   <section id="screen-results" class="panel" hidden aria-labelledby="resultsTitle">
+     <p class="overline">ROUND COMPLETE</p><h2 id="resultsTitle">Nice work!</h2>
+     <div id="resultsSummary" class="result-number"></div>
+     <p id="resultsDetails" class="lead"></p>
+     <div id="resultsBoard" class="scoreboard"></div>
+     <button id="nextRound" class="btn primary big">Next team's turn <span>→</span></button>
+     <button id="sessionEnd" class="btn outline">Finish game</button>
+   </section>
+   <section id="screen-finish" class="panel" hidden aria-labelledby="finishTitle">
+     <p class="overline">SESSION WRAPPED</p><h2 id="finishTitle">What a match!</h2>
+     <p id="winnerBanner" class="lead"></p><div id="finalBoard" class="scoreboard"></div>
+     <p id="sessionStats" class="tip"></p>
+     <button id="again" class="btn primary big">Play another game</button>
+     <button data-nav="home" class="btn outline">Back home</button>
+   </section>
+  </main>
+  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" hidden>Install app</button><span>VERSION 0.1.0 • FREE</span></footer>
+ </div>
+ <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+</body>
+</html>
