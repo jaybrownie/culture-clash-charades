@@ -296,7 +296,7 @@ function addCustom(){
  const difficulty=$("customDifficulty").value;
  if(!category||!word){toast("Enter both a category and a card prompt.");return}
  if(customCards.length>=MAX_CUSTOM){toast("Custom card limit reached.");return}
- if(allCards().some(c=>c.word.toLowerCase()===word.toLowerCase()&&c.category.toLowerCase()===category.toLowerCase())){toast("This card is already in that category.");return}
+ if(allCards().some(c=>c.word.toLowerCase()===word.toLowerCase()&&c.category.toLowerCase()===("Custom: "+category.replace(/^Custom: /i,"")).toLowerCase())){toast("This card is already in that category.");return}
  customCards.push({id:"custom:"+Date.now().toString(36)+Math.random().toString(36).slice(2),category:"Custom: "+category.replace(/^Custom: /i,""),word,difficulty});
  persistList(CUSTOM_STORE,customCards);$("customWord").value="";renderCustom();toast("Custom card added!");
 }
