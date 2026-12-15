@@ -12,9 +12,9 @@ const MODES={
  "heads-up":"Hold the screen facing teammates. They act; a referee uses the Correct and Pass buttons.",
  reverse:"Everyone on the team acts together; one teammate guesses."
 };
-const SCREENS=["home","teams","round","play","results","finish"];
+const SCREENS=["home","teams","round","play","results","finish","help"];
 const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
-let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null;
+let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null,helpReturn="home";
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){console.warn("Unable to save session",e)}}
 function restore(){try{
  const value=JSON.parse(localStorage.getItem(STORE)||"null");
@@ -212,6 +212,22 @@ $("correct").onclick=()=>mark(true);$("pass").onclick=()=>mark(false);$("undo").
 $("pause").onclick=pause;$("resume").onclick=resume;$("endRound").onclick=()=>endRound("Round finished");
 $("nextRound").onclick=nextRound;$("finishGame").onclick=finish;$("sessionEnd").onclick=finish;
 $("again").onclick=newGame;$("editTeams").onclick=()=>{setupForm();toast("Starting a new session will reset the current scores.")};
+function openHelp(){
+ const visible=SCREENS.find(name=>!$("screen-"+name).hidden);
+ helpReturn=visible&&visible!=="help"?visible:"home";
+ if(helpReturn==="play")pause();
+ for(const name of SCREENS)$("screen-"+name).hidden=name!=="help";
+ $("helpTitle").focus?.();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeHelp(){
+ $("screen-help").hidden=true;
+ $("screen-"+helpReturn).hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("homeRules").onclick=openHelp;
+$("footerRules").onclick=openHelp;
+$("helpBack").onclick=closeHelp;
 document.querySelectorAll("[data-nav]").forEach(btn=>btn.onclick=()=>show(btn.dataset.nav));
 $("category").onchange=()=>{state.category=$("category").value;persist()};
 $("mode").addEventListener("change",()=>{state.mode=$("mode").value;persist()});
@@ -219,8 +235,35 @@ $("soundToggle").onchange=()=>{state.sound=$("soundToggle").checked;persist()};
 $("adultToggle").onchange=()=>{state.allowAdult=$("adultToggle").checked;persist()};
 $("duration").onchange=()=>{state.duration=Number($("duration").value);persist()};
 $("firstTeam").onchange=()=>{state.first=$("firstTeam").value;persist()};
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("installBtn").hidden=false});
-$("installBtn").onclick=async()=>{if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;$("installBtn").hidden=true};
+function isInstalled(){
+ return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+}
+function updateInstallButtons(){
+ const installed=isInstalled();
+ for(const id of ["homeInstall","helpInstall","installBtn"]){
+  $(id).hidden=installed;
+ }
+}
+async function installApp(){
+ if(isInstalled()){toast("App already installed on this device.");return}
+ if(installEvent){
+  const prompt=installEvent;installEvent=null;
+  try{
+   await prompt.prompt();
+   const result=await prompt.userChoice;
+   if(result.outcome==="accepted")toast("Installation accepted!");
+   else toast("You can install any time from your browser menu.");
+  }catch(e){toast("Use your browser menu to install the app.")}
+  return;
+ }
+ openHelp();
+ $("installGuide").scrollIntoView({behavior:"smooth",block:"center"});
+ toast("Follow the instructions for your device below.");
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;updateInstallButtons()});
+window.addEventListener("appinstalled",()=>{installEvent=null;updateInstallButtons();toast("App installed! Enjoy the game.")});
+for(const id of ["homeInstall","helpInstall","installBtn"])$(id).onclick=installApp;
+updateInstallButtons();
 window.addEventListener("online",()=>{$("offlineBadge").textContent="Online"});
 window.addEventListener("offline",()=>{$("offlineBadge").textContent="Offline mode"});
 $("offlineBadge").textContent=navigator.onLine?"Online • offline capable":"Offline mode";
