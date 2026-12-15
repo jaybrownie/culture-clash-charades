@@ -1,6 +1,6 @@
 /* Offline-first app shell: bumped version causes update on next visit. */
-const CACHE="culture-clash-v0.1.1";
-const FILES=["./","./index.html","./styles.css","./app.js","./cards.js","./icon.svg","./manifest.webmanifest"];
+const CACHE="culture-clash-v0.2.0";
+const FILES=["./","./index.html","./styles.css","./app.js","./expansion.js","./cards.js","./icon.svg","./manifest.webmanifest"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
 });
