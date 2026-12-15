@@ -1,12 +1,16 @@
 # Act It Out! — Culture Clash
 
-**Status: v0.2.1 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
+**Status: v0.2.2 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
 
 ## Play
 
 Serve this site via HTTPS or localhost. For local testing, run `python -m http.server 8080` and visit `http://localhost:8080`. Opening `index.html` as a file supports basic gameplay, but service workers and installation require a supported secure origin.
 
 To publish the web version, open **GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save**. The expected address is `https://jaybrownie.github.io/culture-clash-charades/` **only after GitHub Pages is enabled and successfully deployed**.
+
+## Version 0.2.2 — Category simplification
+
+- Renamed **Animals in Action** to **Animals** in the expansion pack, combining its playable prompts with the existing Animals category. Card content, scoring and game rules are unchanged. Newly started games see one Animals category.
 
 ## Version 0.2.1 — Automatic device updates
 
