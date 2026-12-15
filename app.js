@@ -111,7 +111,7 @@ function refreshRound(){
  scoreTiles("scoreboard");
  const categories=activeCategories();
  if(!unused("Random Mix","Mixed").length){
-  state.cycle++;state.used=[];toast("All cards played! Fresh reshuffle; scores kept.");return refreshRound();
+  state.cycle++;state.used=[];state.cards=CultureCards.seededShuffle(state.cards,state.week+"-cycle-"+state.cycle);toast("All cards played! Fresh reshuffle; scores kept.");return refreshRound();
  }
  if(!categories.some(c=>c.count>0)){
   state.difficulty="Mixed";return refreshRound();
@@ -316,11 +316,19 @@ function renderHistory(){
   box.append(date,summary,teams);el.append(box);
  }
 }
-$("homeCustom").onclick=()=>{renderCustom();show("custom")};
-$("customBack").onclick=()=>show("home");
+function openUtility(screen){
+ for(const name of SCREENS)$("screen-"+name).hidden=name!==screen;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeUtility(screen){
+ $("screen-"+screen).hidden=true;$("screen-home").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("homeCustom").onclick=()=>{renderCustom();openUtility("custom")};
+$("customBack").onclick=()=>closeUtility("custom");
 $("addCard").onclick=addCustom;
-$("homeHistory").onclick=()=>{renderHistory();show("history")};
-$("historyBack").onclick=()=>show("home");
+$("homeHistory").onclick=()=>{renderHistory();openUtility("history")};
+$("historyBack").onclick=()=>closeUtility("history");
 $("clearHistory").onclick=()=>{if(!window.confirm("Delete all locally saved game history?"))return;gameHistory=[];persistList(HISTORY_STORE,gameHistory);renderHistory();toast("History cleared.")};
 $("newGame").onclick=newGame;
 $("resumeGame").onclick=restoreScreen;
