@@ -145,6 +145,24 @@ function launch(){
  toast("Starting team: "+state.teams[state.turn].name);
  refreshRound();
 }
+function cancelCountdown(){
+ if(countdownTimer!==null){clearTimeout(countdownTimer);countdownTimer=null}
+ const cover=$("countdownCover");if(cover)cover.hidden=true;
+}
+function countdown(seconds,done){
+ cancelCountdown();
+ $("countdownCover").hidden=false;
+ let left=seconds;
+ const step=()=>{
+  if(state.stage!=="play"){cancelCountdown();return}
+  if(left===0){cancelCountdown();done();return}
+  $("countdownValue").textContent=String(left);
+  sound(700+left*90,.11);
+  left--;
+  countdownTimer=setTimeout(step,1000);
+ };
+ step();
+}
 function begin(){
  state.category=$("category").value;state.mode=$("mode").value;state.difficulty=$("difficulty").value;
  if(!unused(state.category).length){toast("No cards left in that category.");return}
@@ -154,8 +172,15 @@ function begin(){
  $("pauseCover").hidden=true;
  $("pause").textContent="Ⅱ Pause";$("undo").disabled=true;
  nextCard();
- show("play");deadline=Date.now()+state.remaining*1000;
- paintClock();sound(850,.15);interval=setInterval(tick,100);
+ show("play");state.paused=true;
+ $("pauseCover").hidden=true;lastSecond=-1;paintClock();
+ countdown(3,()=>{
+  state.paused=false;
+  deadline=Date.now()+state.remaining*1000;
+  lastSecond=-1;paintClock();sound(850,.15);
+  interval=setInterval(tick,100);
+  persist();
+ });
 }
 function nextCard(){
  const options=unused(state.category,state.difficulty);
@@ -222,7 +247,7 @@ function resume(){
 }
 function endRound(reason){
  if(state.stage!=="play")return;
- clearInterval(interval);state.paused=true;state.roundsCompleted++;
+ cancelCountdown();clearInterval(interval);state.paused=true;state.roundsCompleted++;
  $("resultsTitle").textContent=reason;
  $("resultsSummary").textContent="+"+state.roundCorrect+" points";
  $("resultsDetails").textContent=state.teams[state.turn].name+": "+state.roundCorrect+" correct • "+state.roundPass+" passed";
@@ -232,14 +257,18 @@ function nextRound(){
  state.turn=(state.turn+1)%state.teams.length;state.round++;state.actions=[];state.current=null;state.paused=true;refreshRound();
 }
 function finish(){
- clearInterval(interval);
+ cancelCountdown();clearInterval(interval);
  const max=Math.max(...state.teams.map(t=>t.score));
  const winners=state.teams.filter(t=>t.score===max).map(t=>t.name);
  $("winnerBanner").textContent=winners.length===1?"🏆 "+winners[0]+" leads with "+max+" points!":"A tie! "+winners.join(" & ")+" — "+max+" points.";
  $("sessionStats").textContent=state.roundsCompleted+" completed rounds • "+state.sessionCorrect+" correct • "+state.sessionPass+" passes • "+state.used.length+" unique cards shown • "+state.cycle+" deck(s)";
  scoreTiles("finalBoard");show("finish");$("resumeGame").hidden=true;
+ if(state.sessionId&&!gameHistory.some(entry=>entry.id===state.sessionId)){
+  gameHistory.unshift({id:state.sessionId,ended:new Date().toISOString(),rounds:state.roundsCompleted,correct:state.sessionCorrect,passes:state.sessionPass,teams:state.teams.map(t=>({name:t.name,score:t.score}))});
+  gameHistory=gameHistory.slice(0,50);persistList(HISTORY_STORE,gameHistory);
+ }
 }
-function newGame(){clearInterval(interval);state=initial();setupForm()}
+function newGame(){cancelCountdown();clearInterval(interval);state=initial();setupForm()}
 function restoreScreen(){
  $("resumeGame").hidden=state.stage==="home"||state.stage==="teams"||state.stage==="finish";
  if(state.stage==="round")refreshRound();
@@ -247,6 +276,52 @@ function restoreScreen(){
  else if(state.stage==="play"){if(!state.current){refreshRound();return}$("actingTeam").textContent=state.teams[state.turn].name;$("roundPts").textContent="+"+state.roundCorrect+" this round";$("undo").disabled=!state.actions.length;renderCard();state.paused=true;$("pauseCover").hidden=false;paintClock();show("play")}
  else show("home");
 }
+function renderCustom(){
+ $("customCount").textContent=customCards.length+" custom cards saved (maximum "+MAX_CUSTOM+").";
+ const el=$("customList");el.replaceChildren();
+ if(!customCards.length){const p=document.createElement("p");p.className="lead";p.textContent="No custom cards yet. Add your first prompt above.";el.append(p);return}
+ for(const card of customCards.slice().reverse()){
+  const row=document.createElement("div");row.className="custom-entry";
+  const details=document.createElement("div");const title=document.createElement("strong");title.textContent=card.word;
+  const detail=document.createElement("small");detail.textContent=card.category+" • "+card.difficulty;
+  details.append(title,detail);
+  const remove=document.createElement("button");remove.className="icon-button";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+card.word);
+  remove.onclick=()=>{customCards=customCards.filter(c=>c.id!==card.id);persistList(CUSTOM_STORE,customCards);renderCustom();toast("Card removed from future games.")};
+  row.append(details,remove);el.append(row);
+ }
+}
+function addCustom(){
+ const category=$("customCategory").value.trim().replace(/\\s+/g," ").slice(0,35);
+ const word=$("customWord").value.trim().replace(/\\s+/g," ").slice(0,100);
+ const difficulty=$("customDifficulty").value;
+ if(!category||!word){toast("Enter both a category and a card prompt.");return}
+ if(customCards.length>=MAX_CUSTOM){toast("Custom card limit reached.");return}
+ if(allCards().some(c=>c.word.toLowerCase()===word.toLowerCase()&&c.category.toLowerCase()===category.toLowerCase())){toast("This card is already in that category.");return}
+ customCards.push({id:"custom:"+Date.now().toString(36)+Math.random().toString(36).slice(2),category:"Custom: "+category.replace(/^Custom: /i,""),word,difficulty});
+ persistList(CUSTOM_STORE,customCards);$("customWord").value="";renderCustom();toast("Custom card added!");
+}
+function renderHistory(){
+ const el=$("historyList");el.replaceChildren();
+ $("clearHistory").disabled=!gameHistory.length;
+ if(!gameHistory.length){const p=document.createElement("p");p.className="tip";p.textContent="No completed sessions yet. Finish a game to save its scores.";el.append(p);return}
+ for(const item of gameHistory){
+  if(!item||!Array.isArray(item.teams))continue;
+  const box=document.createElement("div");box.className="history-entry";
+  const date=document.createElement("strong");date.textContent=new Date(item.ended).toLocaleDateString(undefined,{dateStyle:"medium"});
+  const summary=document.createElement("p");summary.textContent=item.rounds+" rounds • "+item.correct+" correct answers";
+  const teams=document.createElement("div");teams.className="history-teams";
+  for(const t of [...item.teams].sort((a,b)=>b.score-a.score)){
+   const row=document.createElement("div");row.textContent=t.name+" — "+t.score;teams.append(row);
+  }
+  box.append(date,summary,teams);el.append(box);
+ }
+}
+$("homeCustom").onclick=()=>{renderCustom();show("custom")};
+$("customBack").onclick=()=>show("home");
+$("addCard").onclick=addCustom;
+$("homeHistory").onclick=()=>{renderHistory();show("history")};
+$("historyBack").onclick=()=>show("home");
+$("clearHistory").onclick=()=>{if(!window.confirm("Delete all locally saved game history?"))return;gameHistory=[];persistList(HISTORY_STORE,gameHistory);renderHistory();toast("History cleared.")};
 $("newGame").onclick=newGame;
 $("resumeGame").onclick=restoreScreen;
 $("addTeam").onclick=()=>{if(state.teams.length>=6)return;state.teams.push({name:"Team "+(state.teams.length+1),color:PALETTE[state.teams.length],score:0});teamEditor();firstOptions();persist()};
@@ -260,7 +335,7 @@ $("again").onclick=newGame;$("editTeams").onclick=()=>{setupForm();toast("Starti
 function openHelp(){
  const visible=SCREENS.find(name=>!$("screen-"+name).hidden);
  if(visible&&visible!=="help")helpReturn=visible;
- if(helpReturn==="play")pause();
+ if(helpReturn==="play"){if(!$("countdownCover").hidden){cancelCountdown();state.paused=true;$("pauseCover").hidden=false}else pause()}
  for(const name of SCREENS)$("screen-"+name).hidden=name!=="help";
  $("helpTitle").focus?.();
  window.scrollTo({top:0,behavior:"smooth"});
