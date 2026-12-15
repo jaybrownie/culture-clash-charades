@@ -14,3 +14,18 @@
 .install-guide p{color:#d5e4e9;font-size:.9rem}
 .install-guide strong{color:#fff}
 @media(max-width:480px){.home-actions{grid-template-columns:1fr}}
+
+/* v0.2.0: team-score controls, custom content, history, countdown */
+.score-adjust{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.score-adjust-btn{min-height:38px;border:1px solid #65828b;border-radius:9px;background:#36535d;color:#fff;font-size:1.3rem;font-weight:900}
+.score-adjust-btn:hover{background:#4a6b76}
+.countdown-value{font-size:clamp(6rem,30vw,10rem)!important;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 7px 28px #fbd35e55;margin:20px 0!important}
+.custom-list,.history-list{display:grid;gap:10px;margin:15px 0}
+.custom-entry{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#25414a;border:1px solid #41626d;border-radius:12px;padding:12px 14px}
+.custom-entry strong{display:block;overflow-wrap:anywhere;font-size:.95rem}
+.custom-entry small{display:block;margin-top:4px;color:#bad0da;font-size:.77rem}
+.history-entry{padding:16px;border-radius:14px;background:#253f49;border:1px solid #42606a}
+.history-entry strong{color:var(--gold)}
+.history-entry p{margin:5px 0;color:#c6dce2;font-size:.83rem}
+.history-teams{display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:800}
+#customTitle,#historyTitle{overflow-wrap:anywhere}
