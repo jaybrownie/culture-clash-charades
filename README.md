@@ -1,12 +1,23 @@
 # Act It Out! — Culture Clash
 
-**Status: v0.2.0 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
+**Status: v0.2.1 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
 
 ## Play
 
 Serve this site via HTTPS or localhost. For local testing, run `python -m http.server 8080` and visit `http://localhost:8080`. Opening `index.html` as a file supports basic gameplay, but service workers and installation require a supported secure origin.
 
 To publish the web version, open **GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save**. The expected address is `https://jaybrownie.github.io/culture-clash-charades/` **only after GitHub Pages is enabled and successfully deployed**.
+
+## Version 0.2.1 — Automatic device updates
+
+When a device opens the game over HTTPS, the browser registers a versioned service worker and checks for releases. The application checks for updates on launch, when the app comes online or is brought back into focus, and at least hourly while open. New application files are downloaded into a separate offline cache before activation. Once fully ready, the new service worker activates automatically **except during the gameplay screen**; a game in progress finishes first, and the update then installs before the next round. Game settings, scores, custom cards and game history are stored separately in localStorage and are not intentionally cleared.
+
+Important limitations:
+- Browsers control actual update checking, process lifetimes and cache policies. The app cannot guarantee silent updates while closed, offline or suspended. Opening the app online triggers its next opportunity to update.
+- **Existing devices on earlier versions may need to close/reopen or refresh once to get the v0.2.1 update manager.** Future compatible releases use automatic update checks.
+- On iOS, a PWA needs to be opened for these checks to run; no external push notifications are sent.
+- Developers must bump the `CACHE` name in `sw.js` every time app-shell files change. Check update behavior on actual devices before claiming it works universally.
+- Game content saved on the device remains local to that browser/device; automatic updates do not provide cloud synchronization.
 
 ## Version 0.2.0 — Approved feature upgrade
 
