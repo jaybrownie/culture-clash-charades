@@ -5,6 +5,10 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const STORE="culture-clash-session-v1";
+const CUSTOM_STORE="culture-clash-custom-v1";
+const HISTORY_STORE="culture-clash-history-v1";
+const MAX_CUSTOM=300;
+const VALID_DIFFICULTIES=["Mixed","Easy","Medium","Hard"];
 const PALETTE=["#4ac898","#70a8ff","#ffba69","#e58abf","#b29cff","#f8df70"];
 const names=["Hideaway","Blue Waters"];
 const MODES={
@@ -12,9 +16,21 @@ const MODES={
  "heads-up":"Hold the screen facing teammates. They act; a referee uses the Correct and Pass buttons.",
  reverse:"Everyone on the team acts together; one teammate guesses."
 };
-const SCREENS=["home","teams","round","play","results","finish","help"];
-const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
-let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null,helpReturn="home";
+const SCREENS=["home","teams","round","play","results","finish","help","custom","history"];
+const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",difficulty:"Mixed",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
+let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null,helpReturn="home",countdownTimer=null,customCards=readSavedList(CUSTOM_STORE),gameHistory=readSavedList(HISTORY_STORE);
+function readSavedList(key){
+ try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}
+}
+function persistList(key,list){try{localStorage.setItem(key,JSON.stringify(list))}catch(e){toast("Browser storage full. Cannot save this change.")}}
+function allCards(){
+ const core=catalog();
+ const ids=new Set(core.map(c=>c.id));
+ for(const card of customCards)if(card&&card.id&&card.word&&!ids.has(card.id)){
+  core.push({...card,category:card.category||"Custom",difficulty:VALID_DIFFICULTIES.includes(card.difficulty)?card.difficulty:"Medium"});ids.add(card.id)
+ }
+ return core;
+}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){console.warn("Unable to save session",e)}}
 function restore(){try{
  const value=JSON.parse(localStorage.getItem(STORE)||"null");
@@ -29,8 +45,11 @@ function show(screen){for(const name of SCREENS)$("screen-"+name).hidden=name!==
 function toast(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3500)}
 function sound(frequency=780,duration=.12){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),gain=audioContext.createGain();o.type="sine";o.frequency.value=frequency;gain.gain.value=.06;o.connect(gain);gain.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}catch(e){}}
 function catalog(){return CultureCards.makeDeck(state.allowAdult,new Date(state.sessionDate||Date.now()))}
-function unused(category){const used=new Set(state.used);return state.cards.filter(c=>!used.has(c.id)&&(category==="Random Mix"||c.category===category))}
-function activeCategories(){const values=["Random Mix",...new Set(state.cards.map(c=>c.category))];return values.map(category=>({category,count:unused(category).length}))}
+function unused(category,difficulty=state.difficulty){
+ const used=new Set(state.used);
+ return state.cards.filter(c=>!used.has(c.id)&&(category==="Random Mix"||c.category===category)&&(difficulty==="Mixed"||(c.difficulty||"Easy")===difficulty));
+}
+function activeCategories(){const values=["Random Mix",...new Set(state.cards.map(c=>c.category))];return values.map(category=>({category,count:unused(category,state.difficulty).length}))}
 function setOptions(select,options,current){
  select.replaceChildren();
  for(const entry of options){const o=document.createElement("option");o.value=entry.value;o.textContent=entry.label;o.disabled=!!entry.disabled;select.add(o)}
@@ -71,7 +90,17 @@ function scoreTiles(target){
   const txt=document.createElement("span");txt.textContent=t.name||"Team "+(t.index+1);
   name.append(dot,txt);
   const value=document.createElement("div");value.className="score-value";value.textContent=t.score;
-  tile.append(name,value);el.append(tile);
+  tile.append(name,value);
+  if(target==="scoreboard"){
+   const actions=document.createElement("div");actions.className="score-adjust";
+   for(const [delta,text] of [[-1,"−"],[1,"+"]]){
+    const btn=document.createElement("button");btn.type="button";btn.className="score-adjust-btn";
+    btn.textContent=text;btn.setAttribute("aria-label",(delta===1?"Add":"Remove")+" point for "+t.name);
+    btn.onclick=()=>adjustScore(t.index,delta);actions.append(btn);
+   }
+   tile.append(actions);
+  }
+  el.append(tile);
  }
 }
 function refreshRound(){
@@ -81,27 +110,43 @@ function refreshRound(){
  $("turnLabel").textContent=(team.name||"Team "+(state.turn+1))+" is up!";
  scoreTiles("scoreboard");
  const categories=activeCategories();
- if(!categories.some(c=>c.count>0)){
+ if(!unused("Random Mix","Mixed").length){
   state.cycle++;state.used=[];toast("All cards played! Fresh reshuffle; scores kept.");return refreshRound();
  }
+ if(!categories.some(c=>c.count>0)){
+  state.difficulty="Mixed";return refreshRound();
+ }
  setOptions($("category"),categories.map(c=>({value:c.category,label:c.category+" ("+c.count+" left)",disabled:c.count===0})),state.category);
+ $("difficulty").value=state.difficulty;
+ showDifficultyCount();
  $("mode").value=state.mode in MODES?state.mode:"classic";modeHint();
  $("deckStatus").textContent=(state.cards.length-state.used.length)+"/"+state.cards.length+" cards left • Deck "+state.cycle;
  show("round");
 }
 function modeHint(){$("modeHint").textContent=MODES[$("mode").value]||MODES.classic}
+function showDifficultyCount(){
+ const category=$("category").value;
+ const available=unused(category,$("difficulty").value);
+ $("difficultyCount").textContent=available.length+" cards available for this combination.";
+ $("beginRound").disabled=available.length===0;
+}
+function adjustScore(i,delta){
+ if(state.stage!=="round")return;
+ state.teams[i].score=Math.max(0,state.teams[i].score+delta);
+ scoreTiles("scoreboard");persist();
+}
 function launch(){
  state.teams=state.teams.map((t,i)=>({name:(t.name.trim()||"Team "+(i+1)),color:PALETTE[i],score:0}));
  state.duration=Number($("duration").value);state.allowAdult=$("adultToggle").checked;state.sound=$("soundToggle").checked;state.first=$("firstTeam").value;
  state.turn=state.first==="random"?Math.floor(Math.random()*state.teams.length):Math.min(state.teams.length-1,Math.max(0,Number(state.first)||0));
  state.round=1;state.cycle=1;state.used=[];state.sessionDate=new Date().toISOString();state.week=CultureCards.weekKey(new Date());state.mode="classic";state.category="Random Mix";
- state.cards=CultureCards.seededShuffle(catalog(),state.week+"-cycle-1");state.sessionCorrect=0;state.sessionPass=0;state.roundsCompleted=0;state.actions=[];state.current=null;
+ state.cards=CultureCards.seededShuffle(allCards(),state.week+"-cycle-1");state.difficulty="Mixed";state.sessionId=Date.now().toString(36)+Math.random().toString(36).slice(2);state.sessionCorrect=0;state.sessionPass=0;state.roundsCompleted=0;state.actions=[];state.current=null;
  $("resumeGame").hidden=false;
  toast("Starting team: "+state.teams[state.turn].name);
  refreshRound();
 }
 function begin(){
- state.category=$("category").value;state.mode=$("mode").value;
+ state.category=$("category").value;state.mode=$("mode").value;state.difficulty=$("difficulty").value;
  if(!unused(state.category).length){toast("No cards left in that category.");return}
  state.roundCorrect=0;state.roundPass=0;state.remaining=state.duration;state.actions=[];state.paused=false;
  $("actingTeam").textContent=state.teams[state.turn].name;
@@ -113,7 +158,7 @@ function begin(){
  paintClock();sound(850,.15);interval=setInterval(tick,100);
 }
 function nextCard(){
- const options=unused(state.category);
+ const options=unused(state.category,state.difficulty);
  if(options.length===0){endRound("Category complete");return}
  // Cards were shuffled as the game began; pick from the remaining tail in the frozen session pool.
  const card=options[options.length-1];
@@ -229,7 +274,8 @@ $("homeRules").onclick=openHelp;
 $("footerRules").onclick=openHelp;
 $("helpBack").onclick=closeHelp;
 document.querySelectorAll("[data-nav]").forEach(btn=>btn.onclick=()=>show(btn.dataset.nav));
-$("category").onchange=()=>{state.category=$("category").value;persist()};
+$("category").onchange=()=>{state.category=$("category").value;showDifficultyCount();persist()};
+$("difficulty").onchange=()=>{state.difficulty=$("difficulty").value;refreshRound();persist()};
 $("mode").addEventListener("change",()=>{state.mode=$("mode").value;persist()});
 $("soundToggle").onchange=()=>{state.sound=$("soundToggle").checked;persist()};
 $("adultToggle").onchange=()=>{state.allowAdult=$("adultToggle").checked;persist()};
