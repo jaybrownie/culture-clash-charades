@@ -41,7 +41,11 @@ function restore(){try{
  if(state.stage==="play")state.paused=true;
  return true;
 }catch(e){return false}}
-function show(screen){for(const name of SCREENS)$("screen-"+name).hidden=name!==screen;state.stage=screen;persist()}
+function show(screen){
+ for(const name of SCREENS)$("screen-"+name).hidden=name!==screen;
+ state.stage=screen;persist();
+ if(screen!=="play"&&pendingUpdate)applyUpdateIfSafe();
+}
 function toast(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3500)}
 function sound(frequency=780,duration=.12){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),gain=audioContext.createGain();o.type="sine";o.frequency.value=frequency;gain.gain.value=.06;o.connect(gain);gain.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}catch(e){}}
 function catalog(){return CultureCards.makeDeck(state.allowAdult,new Date(state.sessionDate||Date.now()))}
@@ -396,7 +400,76 @@ updateInstallButtons();
 window.addEventListener("online",()=>{$("offlineBadge").textContent="Online"});
 window.addEventListener("offline",()=>{$("offlineBadge").textContent="Offline mode"});
 $("offlineBadge").textContent=navigator.onLine?"Online • offline capable":"Offline mode";
-if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker registration failed",e)));
+/* Automatic, safe PWA release updates.
+ * Download in the background while online; never restart an ongoing round.
+ * Existing local scores/custom cards/history remain untouched by app-shell refresh.
+ */
+let swRegistration=null, pendingUpdate=null, updateLastChecked=0, updateActivationStarted=false;
+const UPDATE_INTERVAL=60*60*1000, MIN_CHECK_GAP=5*60*1000;
+function roundIsVisible(){
+ return !$("screen-play").hidden;
+}
+function showUpdateBanner(message,canApply){
+ $("updateBanner").hidden=false;
+ $("updateMessage").textContent=message;
+ $("updateNow").hidden=!canApply;
+}
+function applyUpdateIfSafe(){
+ if(!pendingUpdate||updateActivationStarted)return;
+ if(roundIsVisible()){
+  showUpdateBanner("Update downloaded. It will install after the current round.",false);
+  return;
+ }
+ // Save the game before replacing the page and activating the new worker.
+ persist();
+ updateActivationStarted=true;
+ showUpdateBanner("Updating game… your progress is saved.",false);
+ pendingUpdate.postMessage({type:"SKIP_WAITING"});
+}
+function updateDetected(registration){
+ if(!navigator.serviceWorker.controller||!registration.waiting)return;
+ pendingUpdate=registration.waiting;
+ applyUpdateIfSafe();
+}
+function monitorInstalling(registration){
+ const worker=registration.installing;
+ if(!worker)return;
+ worker.addEventListener("statechange",()=>{
+  if(worker.state==="installed")updateDetected(registration);
+ });
+}
+async function checkForUpdate(force=false){
+ if(!swRegistration||!navigator.onLine)return;
+ const now=Date.now();
+ if(!force&&now-updateLastChecked<MIN_CHECK_GAP)return;
+ updateLastChecked=now;
+ try{await swRegistration.update();updateDetected(swRegistration)}
+ catch(error){console.info("Update check will retry when online",error)}
+}
+function initiateAutoUpdate(){
+ if(!("serviceWorker" in navigator)||location.protocol==="file:")return;
+ const wasControlled=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!wasControlled)return; // No forced reload on first install.
+  persist();
+  window.location.reload();
+ });
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
+  swRegistration=reg;
+  updateDetected(reg);
+  reg.addEventListener("updatefound",()=>monitorInstalling(reg));
+  if(reg.installing)monitorInstalling(reg);
+  checkForUpdate(true);
+  // Open installed apps check at least hourly while running and when brought to foreground.
+  setInterval(()=>checkForUpdate(),UPDATE_INTERVAL);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate()});
+  window.addEventListener("focus",()=>checkForUpdate());
+  window.addEventListener("online",()=>checkForUpdate(true));
+ }).catch(error=>console.warn("Service worker registration failed",error));
+}
+$("updateNow").onclick=()=>applyUpdateIfSafe();
+window.addEventListener("load",initiateAutoUpdate);
+
 restore();$("deckStatus").textContent=CultureCards.makeDeck(false).length+" cards • weekly rotation";
 const savedStage=state.stage;
 if(savedStage!=="home"&&savedStage!=="finish"&&savedStage!=="teams")$("resumeGame").hidden=false;
