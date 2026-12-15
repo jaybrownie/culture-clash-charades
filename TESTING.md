@@ -1,4 +1,20 @@
-# Alpha QA — version 0.1.0
+# Alpha QA — version 0.2.0
+
+## v0.2.0 verification
+
+Static/source-level checks performed: JavaScript syntax compilation, 1,112 December family-friendly cards (1,100 core + 12 seasonal), 1,132 with optional humour, uniqueness of card IDs, and no missing static DOM IDs referenced in the game script.
+
+### New-feature device tests still needed
+
+- [ ] Difficulty Easy/Medium/Hard/Mixed selects eligible cards across all categories.
+- [ ] Three-second countdown appears before the 60-second timer begins and does not consume round time.
+- [ ] Pause and resume are accurate after countdown, including browser reload.
+- [ ] Score +/− buttons adjust only the intended team, never below zero, and persist to the next round.
+- [ ] Custom card categories can be saved and removed; duplicate category/prompt blocked.
+- [ ] Newly added custom cards join future games and work offline across reloads.
+- [ ] Game history records each finished game only once, shows scores in descending order and can be cleared.
+- [ ] Service worker v0.2.0 caches `expansion.js` and updates correctly from v0.1.1.
+- [ ] All card variation text is acceptable to the intended audiences and difficulty labels are sensible.
 
 ## Functional test matrix
 
