@@ -33,7 +33,7 @@ Static/source-level checks performed: JavaScript syntax compilation, 1,112 Decem
 
 ## Functional test matrix
 
-- [ ] Game setup starts with Hideaway and Blue Waters.
+- [ ] Game setup starts with Royal Blue and Sky Blue.
 - [ ] Team names can be edited; support 2–6; removal stops at two teams.
 - [ ] Manual first-team selection matches the team played; random selection works.
 - [ ] Round durations 30/60/90/120 seconds work.
