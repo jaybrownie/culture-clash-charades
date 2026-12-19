@@ -1,6 +1,6 @@
 # Act It Out! — Culture Clash
 
-**Status: v0.2.2 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
+**Status: v0.2.3 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
 
 ## Play
 
@@ -8,7 +8,7 @@ Serve this site via HTTPS or localhost. For local testing, run `python -m http.s
 
 To publish the web version, open **GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save**. The expected address is `https://jaybrownie.github.io/culture-clash-charades/` **only after GitHub Pages is enabled and successfully deployed**.
 
-## Version 0.2.2 — Category simplification
+## Version 0.2.3 — Category simplification
 
 - Renamed **Animals in Action** to **Animals** in the expansion pack, combining its playable prompts with the existing Animals category. Card content, scoring and game rules are unchanged. Newly started games see one Animals category.
 
@@ -45,7 +45,7 @@ The application is still an **alpha**. New features have passed source-level and
 ## Implemented
 
 - Original, responsive visual design and logo.
-- 2–6 editable teams (defaults: Hideaway and Blue Waters).
+- 2–6 editable teams (defaults: Royal Blue and Sky Blue).
 - Random or manually selected starting team, 30/60/90/120-second rounds and unlimited scoring.
 - Category selection before every round; Classic, Heads Up (referee-assisted) and Reverse modes.
 - Correct, pass, undo, pause/resume, optional sounds, saved game progress.
