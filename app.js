@@ -9,8 +9,9 @@ const CUSTOM_STORE="culture-clash-custom-v1";
 const HISTORY_STORE="culture-clash-history-v1";
 const MAX_CUSTOM=300;
 const VALID_DIFFICULTIES=["Mixed","Easy","Medium","Hard"];
-const PALETTE=["#4ac898","#70a8ff","#ffba69","#e58abf","#b29cff","#f8df70"];
-const names=["Hideaway","Blue Waters"];
+const PALETTE=["#4169E1","#87CEEB","#142D65","#40E0D0","#0F52BA","#C5E8F7"];
+const DEFAULT_NAMES=["Royal Blue","Sky Blue","Navy Blue","Turquoise","Sapphire Blue","Ice Blue"];
+const names=DEFAULT_NAMES.slice(0,2);
 const MODES={
  classic:"One person acts without talking; their teammates guess.",
  "heads-up":"Hold the screen facing teammates. They act; a referee uses the Correct and Pass buttons.",
@@ -336,7 +337,7 @@ $("historyBack").onclick=()=>closeUtility("history");
 $("clearHistory").onclick=()=>{if(!window.confirm("Delete all locally saved game history?"))return;gameHistory=[];persistList(HISTORY_STORE,gameHistory);renderHistory();toast("History cleared.")};
 $("newGame").onclick=newGame;
 $("resumeGame").onclick=restoreScreen;
-$("addTeam").onclick=()=>{if(state.teams.length>=6)return;state.teams.push({name:"Team "+(state.teams.length+1),color:PALETTE[state.teams.length],score:0});teamEditor();firstOptions();persist()};
+$("addTeam").onclick=()=>{if(state.teams.length>=6)return;state.teams.push({name:DEFAULT_NAMES.find(n=>!state.teams.some(t=>t.name===n))||"Team "+(state.teams.length+1),color:PALETTE[state.teams.length],score:0});teamEditor();firstOptions();persist()};
 $("launch").onclick=launch;
 $("mode").onchange=modeHint;
 $("beginRound").onclick=begin;
