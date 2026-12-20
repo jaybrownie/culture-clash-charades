@@ -18,25 +18,31 @@ const MODES={
  reverse:"Everyone on the team acts together; one teammate guesses."
 };
 const SCREENS=["home","teams","round","play","results","finish","help","custom","history"];
-const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",difficulty:"Mixed",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
+const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,ageBand:null,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",difficulty:"Mixed",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
 let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null,helpReturn="home",countdownTimer=null,customCards=readSavedList(CUSTOM_STORE),gameHistory=readSavedList(HISTORY_STORE);
 function readSavedList(key){
  try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}
 }
 function persistList(key,list){try{localStorage.setItem(key,JSON.stringify(list))}catch(e){toast("Browser storage full. Cannot save this change.")}}
+function validAgeBand(b){return ["child","teen","adult"].includes(b)}
+function adultAllowed(){return state.ageBand==="adult"&&state.allowAdult===true}
+function cardAllowed(c){return adultAllowed()||(!String(c.id).startsWith("adult:")&&c.category!=="18+ Humour"&&!String(c.id).startsWith("custom:")&&!String(c.category).startsWith("Custom:"))}
+function syncAge(){const age=$("playerAge").value;state.ageBand=age!==""&&Number.isInteger(Number(age))&&Number(age)>=1&&Number(age)<=120?(Number(age)<13?"child":Number(age)<18?"teen":"adult"):null; $("adultToggle").disabled=state.ageBand!=="adult";if(state.ageBand!=="adult"){state.allowAdult=false;$("adultToggle").checked=false} $("launch").disabled=!validAgeBand(state.ageBand)}
 function allCards(){
  const core=catalog();
  const ids=new Set(core.map(c=>c.id));
  for(const card of customCards)if(card&&card.id&&card.word&&!ids.has(card.id)){
   core.push({...card,category:card.category||"Custom",difficulty:VALID_DIFFICULTIES.includes(card.difficulty)?card.difficulty:"Medium"});ids.add(card.id)
  }
- return core;
+ return core.filter(cardAllowed);
 }
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){console.warn("Unable to save session",e)}}
 function restore(){try{
  const value=JSON.parse(localStorage.getItem(STORE)||"null");
  if(!value||!Array.isArray(value.teams)||value.teams.length<2||value.teams.length>6||!Array.isArray(value.used)||!["home","teams","round","play","results","finish"].includes(value.stage))return false;
  state=Object.assign(initial(),value);
+ if(!validAgeBand(state.ageBand)){state=initial();return false}
+ if(!adultAllowed()){state.allowAdult=false;state.cards=state.cards.filter(cardAllowed);state.used=state.used.filter(id=>state.cards.some(c=>c.id===id));if(state.current&&!cardAllowed(state.current)){state.current=null;state.stage="round";state.actions=[]}else if(state.actions.some(a=>a.card&&!cardAllowed(a.card))){state.actions=[]}if(!state.cards.some(c=>c.category===state.category))state.category="Random Mix";if(!state.cards.length&&["round","play","results"].includes(state.stage)){state=initial();return false}}
  state.teams=state.teams.map((t,i)=>({name:String(t.name||"Team "+(i+1)).slice(0,24),color:PALETTE[i],score:Math.max(0,Number(t.score)||0)}));
  // Reloaded games never run a hidden timer: the user resumes manually.
  if(state.stage==="play")state.paused=true;
@@ -49,7 +55,7 @@ function show(screen){
 }
 function toast(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3500)}
 function sound(frequency=780,duration=.12){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),gain=audioContext.createGain();o.type="sine";o.frequency.value=frequency;gain.gain.value=.06;o.connect(gain);gain.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration)}catch(e){}}
-function catalog(){return CultureCards.makeDeck(state.allowAdult,new Date(state.sessionDate||Date.now()))}
+function catalog(){return CultureCards.makeDeck(adultAllowed(),new Date(state.sessionDate||Date.now()))}
 function unused(category,difficulty=state.difficulty){
  const used=new Set(state.used);
  return state.cards.filter(c=>!used.has(c.id)&&(category==="Random Mix"||c.category===category)&&(difficulty==="Mixed"||(c.difficulty||"Easy")===difficulty));
@@ -81,7 +87,8 @@ function firstOptions(){
 function setupForm(){
  teamEditor();firstOptions();
  $("duration").value=String(state.duration);
- $("adultToggle").checked=state.allowAdult;
+ $("playerAge").value="";
+ $("adultToggle").checked=false;syncAge();
  $("soundToggle").checked=state.sound;
  show("teams");
 }
@@ -141,8 +148,9 @@ function adjustScore(i,delta){
  scoreTiles("scoreboard");persist();
 }
 function launch(){
+ syncAge();if(!validAgeBand(state.ageBand)){toast("Enter the youngest player’s age (1–120).");return}
  state.teams=state.teams.map((t,i)=>({name:(t.name.trim()||"Team "+(i+1)),color:PALETTE[i],score:0}));
- state.duration=Number($("duration").value);state.allowAdult=$("adultToggle").checked;state.sound=$("soundToggle").checked;state.first=$("firstTeam").value;
+ state.duration=Number($("duration").value);state.allowAdult=state.ageBand==="adult"&&$("adultToggle").checked;state.sound=$("soundToggle").checked;state.first=$("firstTeam").value;
  state.turn=state.first==="random"?Math.floor(Math.random()*state.teams.length):Math.min(state.teams.length-1,Math.max(0,Number(state.first)||0));
  state.round=1;state.cycle=1;state.used=[];state.sessionDate=new Date().toISOString();state.week=CultureCards.weekKey(new Date());state.mode="classic";state.category="Random Mix";
  state.cards=CultureCards.seededShuffle(allCards(),state.week+"-cycle-1");state.difficulty="Mixed";state.sessionId=Date.now().toString(36)+Math.random().toString(36).slice(2);state.sessionCorrect=0;state.sessionPass=0;state.roundsCompleted=0;state.actions=[];state.current=null;
@@ -366,7 +374,8 @@ $("category").onchange=()=>{state.category=$("category").value;showDifficultyCou
 $("difficulty").onchange=()=>{state.difficulty=$("difficulty").value;refreshRound();persist()};
 $("mode").addEventListener("change",()=>{state.mode=$("mode").value;persist()});
 $("soundToggle").onchange=()=>{state.sound=$("soundToggle").checked;persist()};
-$("adultToggle").onchange=()=>{state.allowAdult=$("adultToggle").checked;persist()};
+$("playerAge").oninput=()=>{syncAge()};
+$("adultToggle").onchange=()=>{state.allowAdult=state.ageBand==="adult"&&$("adultToggle").checked;};
 $("duration").onchange=()=>{state.duration=Number($("duration").value);persist()};
 $("firstTeam").onchange=()=>{state.first=$("firstTeam").value;persist()};
 function isInstalled(){
