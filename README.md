@@ -1,12 +1,16 @@
 # Act It Out! — Culture Clash
 
-**Status: v0.2.3 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
+**Status: v0.2.4 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
 
 ## Play
 
 Serve this site via HTTPS or localhost. For local testing, run `python -m http.server 8080` and visit `http://localhost:8080`. Opening `index.html` as a file supports basic gameplay, but service workers and installation require a supported secure origin.
 
 To publish the web version, open **GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save**. The expected address is `https://jaybrownie.github.io/culture-clash-charades/` **only after GitHub Pages is enabled and successfully deployed**.
+
+## Version 0.2.4 — Age gate
+
+- New games require the youngest player's self-reported age. Under-18 groups cannot enable adult humour or play unreviewed custom cards. Only the age band is saved. Older saved sessions without an age band must start a new game. This is a client-side restriction, not identity verification or a comprehensive age-rating system. Standard cards have not been individually age-rated. Device testing remains pending.
 
 ## Version 0.2.3 — Category simplification
 
