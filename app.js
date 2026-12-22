@@ -17,7 +17,7 @@ const MODES={
  "heads-up":"Hold the screen facing teammates. They act; a referee uses the Correct and Pass buttons.",
  reverse:"Everyone on the team acts together; one teammate guesses."
 };
-const SCREENS=["home","teams","round","play","results","finish","help","custom","history"];
+const SCREENS=["home","teams","round","play","results","finish","help","custom","history","age-check"];
 const initial=()=>({teams:names.map((name,i)=>({name,color:PALETTE[i],score:0})),duration:60,sound:true,allowAdult:false,ageBand:null,first:"random",turn:0,round:1,week:"",cards:[],used:[],cycle:1,mode:"classic",category:"Random Mix",difficulty:"Mixed",stage:"home",current:null,roundCorrect:0,roundPass:0,actions:[],remaining:60,paused:true,sessionCorrect:0,sessionPass:0,roundsCompleted:0});
 let state=initial(),interval=null,deadline=0,audioContext=null,installEvent=null,toastTimer=null,helpReturn="home",countdownTimer=null,customCards=readSavedList(CUSTOM_STORE),gameHistory=readSavedList(HISTORY_STORE);
 function readSavedList(key){
@@ -27,7 +27,8 @@ function persistList(key,list){try{localStorage.setItem(key,JSON.stringify(list)
 function validAgeBand(b){return ["child","teen","adult"].includes(b)}
 function adultAllowed(){return state.ageBand==="adult"&&state.allowAdult===true}
 function cardAllowed(c){return adultAllowed()||(!String(c.id).startsWith("adult:")&&c.category!=="18+ Humour"&&!String(c.id).startsWith("custom:")&&!String(c.category).startsWith("Custom:"))}
-function syncAge(){const age=$("playerAge").value;state.ageBand=age!==""&&Number.isInteger(Number(age))&&Number(age)>=1&&Number(age)<=120?(Number(age)<13?"child":Number(age)<18?"teen":"adult"):null; $("adultToggle").disabled=state.ageBand!=="adult";if(state.ageBand!=="adult"){state.allowAdult=false;$("adultToggle").checked=false} $("launch").disabled=!validAgeBand(state.ageBand)}
+function ageBandFor(age){const n=Number(age);return String(age).trim()!==""&&Number.isInteger(n)&&n>=1&&n<=120?(n<13?"child":n<18?"teen":"adult"):null}
+function syncAge(){state.ageBand=ageBandFor($("playerAge").value); $("adultToggle").disabled=state.ageBand!=="adult";if(state.ageBand!=="adult"){state.allowAdult=false;$("adultToggle").checked=false} $("launch").disabled=!validAgeBand(state.ageBand)}
 function allCards(){
  const core=catalog();
  const ids=new Set(core.map(c=>c.id));
@@ -337,14 +338,54 @@ function closeUtility(screen){
  $("screen-"+screen).hidden=true;$("screen-home").hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 }
-$("homeCustom").onclick=()=>{renderCustom();openUtility("custom")};
+// Saved sessions and unreviewed custom packs must not trust an earlier player's age.
+// Keep the saved session unchanged while this prompt is open or if access is denied.
+let ageCheckPurpose=null;
+function openAgeCheck(purpose){
+ ageCheckPurpose=purpose;
+ $("ageCheckTitle").textContent="Confirm the youngest player’s age";
+ $("ageCheckIntro").textContent=purpose==="resume"?"Confirm the youngest player’s age before resuming your saved game.":"Custom cards are unreviewed and available only to adult groups.";
+ $("checkAge").value="";
+ $("ageCheckError").hidden=true;
+ $("ageCheckNew").hidden=true;
+ openUtility("age-check");
+ $("checkAge").focus();
+}
+function closeAgeCheck(){
+ ageCheckPurpose=null;
+ $("checkAge").value="";
+ closeUtility("age-check");
+}
+function confirmAgeCheck(event){
+ event.preventDefault();
+ const band=ageBandFor($("checkAge").value);
+ const purpose=ageCheckPurpose;
+ if(!band||!purpose)return;
+ const restricted=purpose==="custom"||(purpose==="resume"&&adultAllowed());
+ if(restricted&&band!=="adult"){
+  $("ageCheckError").textContent=purpose==="resume"?"This saved game includes adult or unreviewed cards. Under-18 groups must start a new family-friendly game. Your saved game has not been changed.":"Custom card packs are unavailable to under-18 groups.";
+  $("ageCheckError").hidden=false;
+  $("ageCheckNew").hidden=purpose!=="resume";
+  $("checkAge").value="";
+  return;
+ }
+ closeAgeCheck();
+ if(purpose==="custom"){renderCustom();openUtility("custom");return}
+ // Do not elevate a previously family-only deck after an adult confirmation.
+ if(band!=="adult"){state.ageBand=band;state.allowAdult=false}
+ restoreScreen();
+}
+$("ageCheckForm").onsubmit=confirmAgeCheck;
+$("ageCheckBack").onclick=closeAgeCheck;
+$("ageCheckNew").onclick=()=>{closeAgeCheck();if(window.confirm("Start a new game and replace the saved session?"))newGame()};
+$("homeCustom").onclick=()=>openAgeCheck("custom");
 $("customBack").onclick=()=>closeUtility("custom");
 $("addCard").onclick=addCustom;
 $("homeHistory").onclick=()=>{renderHistory();openUtility("history")};
 $("historyBack").onclick=()=>closeUtility("history");
 $("clearHistory").onclick=()=>{if(!window.confirm("Delete all locally saved game history?"))return;gameHistory=[];persistList(HISTORY_STORE,gameHistory);renderHistory();toast("History cleared.")};
 $("newGame").onclick=newGame;
-$("resumeGame").onclick=restoreScreen;
+$("resumeGame").onclick=()=>openAgeCheck("resume");
 $("addTeam").onclick=()=>{if(state.teams.length>=6)return;state.teams.push({name:DEFAULT_NAMES.find(n=>!state.teams.some(t=>t.name===n))||"Team "+(state.teams.length+1),color:PALETTE[state.teams.length],score:0});teamEditor();firstOptions();persist()};
 $("launch").onclick=launch;
 $("mode").onchange=modeHint;

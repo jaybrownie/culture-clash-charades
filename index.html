@@ -42,6 +42,18 @@
      <p class="tiny centered">Install free on supported phones and computers. No account needed.</p>
      <p class="tiny centered">Free forever. Your game data stays on this device.</p>
    </section>
+   <section id="screen-age-check" class="panel" hidden aria-labelledby="ageCheckTitle">
+     <p class="overline">AGE CHECK</p><h2 id="ageCheckTitle">Confirm the youngest player's age</h2>
+     <p id="ageCheckIntro" class="lead">Enter the youngest player's age to continue.</p>
+     <form id="ageCheckForm">
+       <label>Age of youngest player<input id="checkAge" type="number" min="1" max="120" step="1" inputmode="numeric" required placeholder="Enter age" autocomplete="off"></label>
+       <p class="tiny">Age is self-reported; your exact age is not saved.</p>
+       <button id="ageCheckContinue" class="btn primary" type="submit">Continue</button>
+     </form>
+     <p id="ageCheckError" class="tip" role="alert" hidden></p>
+     <button id="ageCheckNew" class="btn outline" type="button" hidden>Set up a new family-friendly game</button>
+     <button id="ageCheckBack" class="btn quiet" type="button">← Back home</button>
+   </section>
    <section id="screen-custom" class="panel" hidden aria-labelledby="customTitle">
      <p class="overline">MAKE IT YOUR OWN</p><h2 id="customTitle">Custom card packs</h2>
      <p class="lead">Add your own acting prompts, grouped into a category. They stay on this device for offline play.</p>
@@ -77,7 +89,7 @@
      <h3 class="guide-heading">House rules</h3>
      <div class="tip">Act silently: gestures, miming and movement are allowed. No verbal clues, lip-reading, writing, pointing at the printed word or using another device to display the answer. Agree as a group whether props are permitted.</div>
      <div class="tip">Each correct answer earns 1 point; passes earn 0. Cards do not repeat until the current deck is exhausted. A new game reshuffles the built-in cards; weekly rotation changes their order, not their content.</div>
-     <div class="tip">Create personal categories in <b>Custom card packs</b> on the homepage. View finished scores in <b>Game history</b>. The optional humour pack is off by default. Enable it only when your group agrees it is appropriate. Guest play needs no account.</div>
+     <div class="tip">Adults can create personal categories in <b>Custom card packs</b> on the homepage. The youngest player’s age is checked again before a saved game is resumed. View finished scores in <b>Game history</b>. The optional humour pack is off by default. Enable it only when your group agrees it is appropriate. Guest play needs no account.</div>
      <h3 class="guide-heading">Install the game for free</h3>
      <div id="installGuide" class="install-guide">
        <p><strong>Android (Chrome):</strong> Open the game in Chrome. Tap <b>Install app</b> when offered, or use the browser's ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.</p>
@@ -143,7 +155,7 @@
      <button data-nav="home" class="btn outline">Back home</button>
    </section>
   </main>
-  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.2.4 • FREE</span></footer>
+  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.2.5 • FREE</span></footer>
  </div>
  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
 </body>

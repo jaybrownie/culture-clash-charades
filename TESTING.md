@@ -1,4 +1,15 @@
-# Alpha QA — version 0.2.0
+# Alpha QA — version 0.2.5
+
+## v0.2.5 saved-session age check
+
+Run `node test-age.cjs` for the source-level regression test (invalid ages, underage denial, adult and family resume, custom packs, saved session preservation, and DOM ID references). Also check in a real browser:
+
+- [ ] Start an adult-enabled game, pause on a card, reload, then attempt to resume at age 17. No playable card or deck is shown. The saved adult session remains intact.
+- [ ] Return home and resume at 18. The paused game and scores are restored.
+- [ ] Start a family game and resume at 12, 17, and 18. The deck remains family-only, with no adult or custom categories.
+- [ ] Underage groups cannot open the custom editor; adults can.
+- [ ] Confirm the v0.2.5 offline cache replaces the previous version without losing saved game data.
+
 
 ## v0.2.1 automatic update QA
 
@@ -58,3 +69,4 @@ No real-device QA has been performed or claimed as of initial source commit. Rec
 ## Release gates
 
 Beta = tested PWA, no blocking game-engine defects. Google Play = Android package, store listing/privacy review and all required Play testing satisfied.
+
