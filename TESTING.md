@@ -1,4 +1,14 @@
-# Alpha QA — version 0.2.5
+# Alpha QA — version 0.2.6
+
+## v0.2.6 single-word QA
+
+- PASS (source-level): JavaScript syntax checks, `node test-age.cjs`, and `node test-words.cjs` on v0.2.6.
+- `node test-words.cjs`: checks every month's deck, unique words and IDs, age-pack exclusion, counts, and migration / custom validation source logic.
+- [ ] Launch on a real device, play each mode and verify only one word per card, including custom and seasonal packs.
+- [ ] Update an existing saved game; verify scores remain, an old paused round returns to category choice, and no old phrases appear.
+- [ ] Attempt custom phrases and duplicate words; verify they are rejected.
+- [ ] Verify automatic offline cache replacement and age gating on devices.
+
 
 ## v0.2.5 saved-session age check
 
