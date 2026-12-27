@@ -23,5 +23,5 @@ start('adult',false);open('resume');submit(12);assert.equal(restores,1);assert.e
 start('adult',true);open('custom');submit(17);assert.equal(customRendered,0);assert.equal(els.ageCheckNew.hidden,true);submit(18);assert.equal(customRendered,1);assert.equal(shown,'custom');
 start('adult',true);open('resume');submit(13);els.ageCheckNew.onclick();assert.equal(newGames,1);
 assert(src.includes('$("resumeGame").onclick=()=>openAgeCheck("resume")'));
-assert(fs.readFileSync('sw.js','utf8').includes('culture-clash-v0.2.5'));
+assert(fs.readFileSync('sw.js','utf8').includes('culture-clash-v0.2.6'));
 console.log('PASS: DOM ID references, invalid ages, underage block, adult resume, unchanged saved session, family resume, custom gate, new-game option, cache version.');
