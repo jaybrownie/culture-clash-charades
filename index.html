@@ -30,7 +30,7 @@
    <section id="screen-home" class="panel" aria-labelledby="homeTitle">
      <p class="overline">WELCOME TO THE GAME NIGHT</p><h2 id="homeTitle">Ready to bring the vibes?</h2>
      <p class="lead">Act, guess, score and keep playing. No score limit, no sign-in, no ads.</p>
-     <div class="feature-grid"><div>🎭<strong>3 game modes</strong><small>Classic • Heads Up • Reverse</small></div><div>🗂️<strong>1,100+ cards</strong><small>Weekly shuffle each Monday</small></div><div>📱<strong>Offline play</strong><small>Install on your phone</small></div><div>👥<strong>2–6 teams</strong><small>Name them your way</small></div></div>
+     <div class="feature-grid"><div>🎭<strong>3 game modes</strong><small>Classic • Heads Up • Reverse</small></div><div>🗂️<strong>1,172 words</strong><small>Weekly shuffle each Monday</small></div><div>📱<strong>Offline play</strong><small>Install on your phone</small></div><div>👥<strong>2–6 teams</strong><small>Name them your way</small></div></div>
      <button id="newGame" class="btn primary big">Set up a game <span>→</span></button>
      <button id="resumeGame" class="btn outline" hidden>Resume saved game</button>
      <div class="home-actions">
@@ -56,9 +56,9 @@
    </section>
    <section id="screen-custom" class="panel" hidden aria-labelledby="customTitle">
      <p class="overline">MAKE IT YOUR OWN</p><h2 id="customTitle">Custom card packs</h2>
-     <p class="lead">Add your own acting prompts, grouped into a category. They stay on this device for offline play.</p>
+     <p class="lead">Add your own single-word cards, grouped into a category. They stay on this device for offline play.</p>
      <label>Category / pack name<input id="customCategory" type="text" maxlength="35" placeholder="e.g. Family Moments"></label>
-     <label>Card prompt<input id="customWord" type="text" maxlength="100" placeholder="e.g. Grandma dancing at a wedding"></label>
+     <label>Card word<input id="customWord" type="text" maxlength="100" placeholder="e.g. Dancing" autocomplete="off"></label>
      <label>Difficulty<select id="customDifficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
      <button id="addCard" class="btn primary">+ Add this card</button>
      <p id="customCount" class="tip">0 custom cards</p>
@@ -88,7 +88,7 @@
      <div class="guide-mode"><strong>👥 Reverse Charades</strong><p>Multiple teammates act together while one designated player guesses.</p></div>
      <h3 class="guide-heading">House rules</h3>
      <div class="tip">Act silently: gestures, miming and movement are allowed. No verbal clues, lip-reading, writing, pointing at the printed word or using another device to display the answer. Agree as a group whether props are permitted.</div>
-     <div class="tip">Each correct answer earns 1 point; passes earn 0. Cards do not repeat until the current deck is exhausted. A new game reshuffles the built-in cards; weekly rotation changes their order, not their content.</div>
+     <div class="tip">Each card contains one word. Each correct answer earns 1 point; passes earn 0. Cards do not repeat until the current deck is exhausted. A new game reshuffles the built-in cards; weekly rotation changes their order, not their content.</div>
      <div class="tip">Adults can create personal categories in <b>Custom card packs</b> on the homepage. The youngest player’s age is checked again before a saved game is resumed. View finished scores in <b>Game history</b>. The optional humour pack is off by default. Enable it only when your group agrees it is appropriate. Guest play needs no account.</div>
      <h3 class="guide-heading">Install the game for free</h3>
      <div id="installGuide" class="install-guide">
@@ -155,7 +155,7 @@
      <button data-nav="home" class="btn outline">Back home</button>
    </section>
   </main>
-  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.2.5 • FREE</span></footer>
+  <footer><span>ACT IT OUT! • CULTURE CLASH</span><button id="installBtn" class="text-button" type="button">Install app</button><button id="footerRules" class="text-button" type="button">Game rules</button><span>VERSION 0.2.6 • FREE</span></footer>
  </div>
  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
 </body>
