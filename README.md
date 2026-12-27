@@ -1,12 +1,17 @@
 # Act It Out! — Culture Clash
 
-**Status: v0.2.5 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
+**Status: v0.2.6 development alpha.** A free, mobile-first charades PWA for game nights, coworkers and families.
 
 ## Play
 
 Serve this site via HTTPS or localhost. For local testing, run `python -m http.server 8080` and visit `http://localhost:8080`. Opening `index.html` as a file supports basic gameplay, but service workers and installation require a supported secure origin.
 
 To publish the web version, open **GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save**. The expected address is `https://jaybrownie.github.io/culture-clash-charades/` **only after GitHub Pages is enabled and successfully deployed**.
+
+## Version 0.2.6 — Single-word decks
+- 1172 distinct core words across 17 categories, plus 60 seasonal words and 20 optional adult-humour words. All cards are single words, including the expansion; no phrase variations. Difficulty is approximate.
+- Custom cards require a single word; existing phrase cards remain in storage but are excluded from gameplay. Duplicated words are excluded when building the deck.
+- Older saved games migrate to the new vocabulary while retaining teams, scores and settings; a paused old round returns to category selection. Previously played matching single words remain used within the current cycle. Age checks and offline updates remain in place.
 
 ## Version 0.2.5 — Age check on shared devices
 - Saved games require the youngest player's age again before the deck or a paused round is shown. An under-18 group cannot resume a saved adult-enabled session; it can start a new family-only game. Denying access or cancelling the prompt does not erase the saved session. Family games remain restricted even when resumed by adults.
@@ -57,14 +62,14 @@ The application is still an **alpha**. New features have passed source-level and
 - Random or manually selected starting team, 30/60/90/120-second rounds and unlimited scoring.
 - Category selection before every round; Classic, Heads Up (referee-assisted) and Reverse modes.
 - Correct, pass, undo, pause/resume, optional sounds, saved game progress.
-- **1,100 core and expanded cards** plus **60 seasonal cards** and **20 optional mild adult-humour cards**.
+- **1,172 core and expanded single words** plus **60 seasonal cards** and **20 optional mild adult-humour cards**.
 - Monday-based weekly shuffle of the packaged card order and calendar-aware seasonal availability.
 - No repeated cards within a deck cycle; reshuffle after cards are exhausted.
 - Offline app shell via service worker and installable-web-app metadata.
 
 ## Known limitations
 
-- The 1,000+ card target is implemented using 200 original cards, 100 new scenarios and 800 deliberate scenario variations. All are prepackaged. Weekly *reordering* does not create new content.
+- The single-word catalogue is prepackaged. Weekly *reordering* does not create new content.
 - No cloud accounts or synchronization; guest sessions use localStorage. The optional online account system is a later phase that requires infrastructure and privacy review.
 - Heads Up uses manual referee buttons, not automatic tilt detection.
 - PWA installation compatibility and offline behavior need real-device verification. A PNG icon is not bundled yet.
@@ -73,7 +78,7 @@ The application is still an **alpha**. New features have passed source-level and
 
 ## Roadmap
 
-Broaden the independent scenario variety, add local player profiles, detailed analytics, accessibility testing, Android App Bundle packaging and optional online accounts after infrastructure approval.
+Broaden the vocabulary, add local player profiles, detailed analytics, accessibility testing, Android App Bundle packaging and optional online accounts after infrastructure approval.
 
 ## Privacy
 
